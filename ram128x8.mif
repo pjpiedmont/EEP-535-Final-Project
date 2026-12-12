@@ -1,0 +1,128 @@
+-- Copyright (C) 2025  Altera Corporation. All rights reserved.
+-- Your use of Altera Corporation's design tools, logic functions 
+-- and other software and tools, and any partner logic 
+-- functions, and any output files from any of the foregoing 
+-- (including device programming or simulation files), and any 
+-- associated documentation or information are expressly subject 
+-- to the terms and conditions of the Altera Program License 
+-- Subscription Agreement, the Altera Quartus Prime License Agreement,
+-- the Altera IP License Agreement, or other applicable license
+-- agreement, including, without limitation, that your use is for
+-- the sole purpose of programming logic devices manufactured by
+-- Altera and sold by Altera or its authorized distributors.  Please
+-- refer to the Altera Software License Subscription Agreements 
+-- on the Quartus Prime software download page.
+
+-- Quartus Prime generated Memory Initialization File (.mif)
+
+WIDTH=8;
+DEPTH=128;
+
+ADDRESS_RADIX=UNS;
+DATA_RADIX=UNS;
+
+CONTENT BEGIN
+	0    :   188;
+	[1..2]  :   0;
+	3    :   183;
+	[4..5]  :   0;
+	6    :   180;
+	[7..8]  :   0;
+	9    :   185;
+	10   :   0;
+	11   :   187;
+	12   :   0;
+	13   :   186;
+	14   :   185;
+	15   :   0;
+	16   :   183;
+	17   :   192;
+	18   :   0;
+	19   :   195;
+	20   :   197;
+	21   :   0;
+	22   :   193;
+	23   :   195;
+	24   :   0;
+	25   :   192;
+	26   :   0;
+	27   :   188;
+	28   :   190;
+	29   :   187;
+	[30..31]  :   0;
+	32   :   188;
+	[33..34]  :   0;
+	35   :   183;
+	[36..37]  :   0;
+	38   :   180;
+	[39..40]  :   0;
+	41   :   185;
+	42   :   0;
+	43   :   187;
+	44   :   0;
+	45   :   186;
+	46   :   185;
+	47   :   0;
+	48   :   183;
+	49   :   192;
+	50   :   0;
+	51   :   195;
+	52   :   197;
+	53   :   0;
+	54   :   193;
+	55   :   195;
+	56   :   0;
+	57   :   192;
+	58   :   0;
+	59   :   188;
+	60   :   190;
+	61   :   187;
+	[62..65]  :   0;
+	66   :   195;
+	67   :   194;
+	68   :   193;
+	69   :   191;
+	70   :   0;
+	71   :   192;
+	72   :   0;
+	73   :   184;
+	74   :   185;
+	75   :   188;
+	76   :   0;
+	77   :   185;
+	78   :   188;
+	79   :   190;
+	[80..81]  :   0;
+	82   :   195;
+	83   :   194;
+	84   :   193;
+	85   :   191;
+	86   :   0;
+	87   :   192;
+	88   :   0;
+	89   :   72;
+	90   :   0;
+	[91..92]  :   72;
+	[93..97]  :   0;
+	98   :   195;
+	99   :   194;
+	100  :   193;
+	101  :   191;
+	102  :   0;
+	103  :   192;
+	104  :   0;
+	105  :   184;
+	106  :   185;
+	107  :   188;
+	108  :   0;
+	109  :   185;
+	110  :   188;
+	111  :   190;
+	[112..113]  :   0;
+	114  :   192;
+	[115..116]  :   0;
+	117  :   191;
+	[118..119]  :   0;
+	120  :   190;
+	[121..127]  :   0;
+END;
