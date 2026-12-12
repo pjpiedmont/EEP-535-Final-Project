@@ -1,0 +1,22 @@
+module transposer (
+    input  logic       clk,
+    input  logic       reset,
+    input  logic       start,
+    input  logic       up,
+    input  logic [6:0] note_in,
+    output logic [6:0] step_num,
+    output logic [6:0] note_out,
+    output logic       write_note,
+    output logic       busy
+);
+    logic load_direction, clr_counter, overflow;
+
+    transposer_controller u_ctrl (
+        .clk, .reset, .start, .overflow,
+        .transpose(write_note), .load_direction, .clr_counter, .busy
+    );
+    transposer_datapath u_dp (
+        .clk, .reset, .transpose(write_note), .load_direction, .clr_counter,
+        .up, .note_in, .step_num, .overflow, .note_out
+    );
+endmodule
