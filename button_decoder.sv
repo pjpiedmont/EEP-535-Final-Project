@@ -14,8 +14,8 @@ module button_decoder (
 );
     assign next_step       =  mode & btn1;
     assign prev_step       =  mode & btn2;
-    assign write_note      =  mode & btn3;
-    assign delete_note     =  mode & btn0;
+    assign write_note      =  mode & btn0;
+    assign delete_note     =  mode & btn3;
     assign play_toggle     = ~mode & btn0;
     assign transpose_start = ~mode & (btn1 | btn2);
     assign transpose_up    =  btn1;
