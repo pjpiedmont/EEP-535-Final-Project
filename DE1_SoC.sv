@@ -103,6 +103,17 @@ module DE1_SoC #(
     seg7 u_step_hi (.hex({1'b0, step_num_seq[6:4]}), .leds(HEX5));
     seg7 u_step_lo (.hex(step_num_seq[3:0]),         .leds(HEX4));
     midi_to_seg7 u_stored  (.note(note_out_seq_w), .note_en(note_en_out_seq), .seg7_high(HEX1), .seg7_low(HEX0));
-    midi_to_seg7 u_pending (.note(note_in),        .note_en(1'b1),            .seg7_high(HEX3), .seg7_low(HEX2));
-    assign LEDR = {10{mode}};
+
+    logic [6:0] note_pending_high, note_pending_low;
+    midi_to_seg7 u_pending (.note(note_in),        .note_en(1'b1),            .seg7_high(note_pending_high), .seg7_low(note_pending_low));
+
+    always_comb begin
+        if (mode) begin
+            HEX3 = note_pending_high;
+            HEX2 = note_pending_low;
+        end else begin
+            HEX3 = 7'b1111111;   // blank
+            HEX2 = 7'b1111111;   // blank
+        end
+    end
 endmodule
