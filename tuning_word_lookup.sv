@@ -1,7 +1,3 @@
-// 128-entry MIDI note -> phase increment table (pure combinational ROM).
-//   tuning_word = round( f_note * 2^24 / 48000 ),  f_note = 440 * 2^((note-69)/12)
-// The phase accumulator advances once per audio_tick (48 kHz), so
-//   f_out = tuning_word * 48000 / 2^24.   (A4 = note 69 -> 153,791 -> 440.00 Hz)
 module tuning_word_lookup (
     input  logic [6:0]  note,
     output logic [23:0] tuning_word
