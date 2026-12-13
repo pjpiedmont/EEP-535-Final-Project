@@ -71,7 +71,7 @@ module DE1_SoC #(
     );
 
     step_memory u_mem (
-        .clk, .transposer_busy,
+        .clk,
         .step_num_seq, .note_in_seq, .note_en_in_seq(note_en_seq_w), .write_note_seq,
         .note_out_seq(note_out_seq_w), .note_en_out_seq,
         .step_num_trans, .note_in_trans, .note_en_in_trans(note_en_out_trans), .write_note_trans,
