@@ -83,17 +83,17 @@ module DE1_SoC #(
 
     // ---------------- audio ----------------
     logic               audio_tick, note_on;
-    logic signed [23:0] audio_out;
+    logic signed [23:0] waveform_out;
 
     assign note_on = note_en_out_seq & playing & gate_open;
 
     square_wave_generator u_sq (
-        .clk, .reset, .audio_tick, .note_on, .note_value(note_out_seq_w), .audio_out
+        .clk, .reset, .audio_tick, .note_on, .note_value(note_out_seq_w), .waveform_out
     );
 
     audio_driver u_audio (
         .CLOCK_50(clk), .reset,
-        .dac_left(audio_out), .dac_right(audio_out),
+        .dac_left(waveform_out), .dac_right(waveform_out),
         .adc_left(), .adc_right(), .advance(audio_tick),
         .FPGA_I2C_SCLK, .FPGA_I2C_SDAT, .AUD_XCK,
         .AUD_DACLRCK, .AUD_ADCLRCK, .AUD_BCLK, .AUD_ADCDAT, .AUD_DACDAT
