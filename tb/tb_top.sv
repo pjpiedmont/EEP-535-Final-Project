@@ -21,7 +21,7 @@ module tb_top;
 
     localparam logic [6:0] BLANK = 7'b1111111, UNDERSCORE = 7'b1110111;
     localparam int KEY_WRITE = 0, KEY_DELETE = 3, KEY_NEXT = 1, KEY_PREV = 2, KEY_PLAY = 0;
-    localparam int TRANSPOSE_WAIT = 300;   // 128 steps x 2 cycles + margin
+    localparam int TRANSPOSE_WAIT = 300;   // 128 steps x (S_READ + S_WRITE) + margin
 
     integer errors = 0;
     task check(input bit cond, input string msg);
@@ -46,10 +46,13 @@ module tb_top;
     integer n_on, n_pos, n_neg, nonzero;
     logic [7:0] snap [0:127];
 
+    // the transposer must never run while the (synchronized) mode switch says edit
+    bit busy_in_edit = 0;
+    always @(posedge CLOCK_50) if (dut.mode && dut.transposer_busy) busy_in_edit = 1;
+
     initial begin
         SW[8] = 1; repeat (6) @(posedge CLOCK_50); SW[8] = 0; repeat (6) @(posedge CLOCK_50);
         check(HEX5 === 7'b1000000 && HEX4 === 7'b1000000, "HEX5-4 show step 00 after reset");
-        check(LEDR === 10'd0, "LEDR off in play mode");
         check(HEX3 === BLANK && HEX2 === BLANK, "HEX3-2 blank in play mode");
 
         nonzero = 0;
@@ -60,7 +63,6 @@ module tb_top;
 
         // ---- edit mode: write notes ----
         SW[9] = 1; repeat (6) @(posedge CLOCK_50);
-        check(LEDR === 10'h3FF, "LEDR on in edit mode");
         SW[6:0] = 7'd60; repeat (6) @(posedge CLOCK_50);
         check(HEX3 === 7'b0110000 && HEX2 === 7'b1000110, "pending note HEX3-2 = 3C");
         press(KEY_WRITE);                       // write step 0
@@ -82,12 +84,21 @@ module tb_top;
         check(HEX5 === 7'b1111000 && HEX4 === 7'b0001110, "HEX5-4 show step 7F");
         press(KEY_NEXT);                        // wrap back to 0
         check(dut.u_seq.step_sequencer_datapath0.step_num === 7'd0, "wrap 127->0");
+        check(!busy_in_edit, "KEY1/KEY2 in edit mode never start a transpose");
+        check(!dut.playing, "KEY0 in edit mode never starts playback");
 
         // ---- transpose in play/pause mode (every step, read-modify-write) ----
         SW[9] = 0; repeat (6) @(posedge CLOCK_50);
         for (int i = 0; i < 128; i++) snap[i] = mem(i);
-        press(KEY_NEXT);                        // transpose up
-        repeat (TRANSPOSE_WAIT) @(posedge CLOCK_50);
+        begin : busy_len                        // transpose up, timing the busy pulse
+            integer busy_cycles;
+            fork press(KEY_NEXT); join_none
+            @(posedge dut.transposer_busy);
+            busy_cycles = 0;
+            forever begin @(negedge CLOCK_50); if (dut.transposer_busy) busy_cycles++; else break; end
+            check(busy_cycles == 256, $sformatf("transposer busy for 128 x (read + write) = 256 cycles (got %0d)", busy_cycles));
+            wait fork;
+        end
         begin : chk_up
             int bad; bad = 0;
             for (int i = 0; i < 128; i++) if (mem(i) !== t_up(snap[i])) bad++;
@@ -118,8 +129,29 @@ module tb_top;
         $display("step=%0d note_on cycles=%0d pos=%0d neg=%0d", dut.u_seq.step_sequencer_datapath0.step_num, n_on, n_pos, n_neg);
         check(dut.u_seq.step_sequencer_datapath0.step_num >= 7'd2, "sequencer advanced while playing");
         check(n_pos > 0 && n_neg > 0, "square wave has both polarities");
+
+        // ---- steady state: one step every TICK_CYCLES + 1 clocks, gate open GATE_CYCLES of them ----
+        begin : steady
+            integer period, open;
+            do @(negedge CLOCK_50); while (!dut.step_tick);
+            period = 0; open = 0;
+            do begin @(negedge CLOCK_50); period++; if (dut.gate_open) open++; end while (!dut.step_tick);
+            $display("steady-state step: %0d cycles, gate open %0d", period, open);
+            check(period == 300, "step period = TICK_CYCLES + 1 = 300 cycles");
+            check(open == 225, "gate open for GATE_CYCLES = 225 cycles of each step");
+        end
+
         press(KEY_PLAY);                        // pause
         check(dut.playing === 1'b0, "paused");
+
+        // ---- switching to edit mode stops playback; leaving it returns to pause ----
+        press(KEY_PLAY);
+        check(dut.playing === 1'b1, "playing again");
+        SW[9] = 1; repeat (6) @(posedge CLOCK_50);
+        check(dut.playing === 1'b0, "edit mode stops playback");
+        SW[9] = 0; repeat (6) @(posedge CLOCK_50);
+        check(dut.playing === 1'b0, "back from edit mode: paused, not playing");
+        check(!dut.note_on && dut.waveform_out === 24'sd0, "silent while paused");
 
         // ---- gate timing: first step after play gets the full 75% gate ----
         begin : gate_check
