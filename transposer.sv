@@ -9,14 +9,14 @@ module transposer (
     output logic       write_note,
     output logic       busy
 );
-    logic load_direction, clr_counter, overflow;
+    logic transpose, load_direction, clr_counter, overflow;
 
     transposer_controller u_ctrl (
         .clk, .reset, .start, .overflow,
-        .transpose(write_note), .load_direction, .clr_counter, .busy
+        .transpose, .load_direction, .clr_counter, .busy
     );
     transposer_datapath u_dp (
-        .clk, .reset, .transpose(write_note), .load_direction, .clr_counter,
-        .up, .note_in, .step_num, .overflow, .note_out
+        .clk, .reset, .transpose, .load_direction, .clr_counter,
+        .up, .note_in, .step_num, .overflow, .write_note, .note_out
     );
 endmodule

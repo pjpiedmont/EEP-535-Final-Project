@@ -707,6 +707,5 @@ set_global_assignment -name SYSTEMVERILOG_FILE seg7.sv
 set_global_assignment -name SDC_FILE DE1_SoC.sdc
 set_global_assignment -name SDC_FILE DE1_SOC_golden_top.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE DE1_SoC.sv
-set_global_assignment -name SOURCE_FILE song.hex
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name QIP_FILE ram128x8port2.qip
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
