@@ -18,15 +18,36 @@ module step_sequencer (
 );
     logic incr_step, decr_step;
 
-    step_sequencer_controller u_ctrl (
-        .clk, .reset, .step_tick, .mode, .next_step, .prev_step,
-        .add_note, .delete_note, .play_toggle,
-        .incr_step, .decr_step, .note_en, .write_note, .playing
+    step_sequencer_controller step_sequencer_controller0 (
+        // inputs
+        .clk,
+        .reset,
+        .step_tick,
+        .mode,
+        .next_step,
+        .prev_step,
+        .add_note,
+        .delete_note,
+        .play_toggle,
+        // outputs
+        .incr_step,
+        .decr_step,
+        .note_en,
+        .write_note,
+        .playing
     );
 
-    step_sequencer_datapath u_dp (
-        .clk, .reset, .incr_step, .decr_step,
-        .current_note, .note_in, .note_en_in(note_en),
-        .step_num, .note_out, .note_en_out()
+    step_sequencer_datapath step_sequencer_datapath0 (
+        // inputs
+        .clk,
+        .reset,
+        .incr_step,
+        .decr_step,
+        .current_note,
+        .note_in,
+        .note_en,
+        // outputs
+        .step_num,
+        .note_out
     );
 endmodule
