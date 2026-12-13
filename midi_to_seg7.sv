@@ -8,8 +8,8 @@ module midi_to_seg7 (
 
     logic [6:0] high_leds, low_leds;
 
-    seg7 #(.ACTIVE_LOW(1)) seg7_nibble_high (.hex({1'b0, note[6:4]}), .leds(high_leds));
-    seg7 #(.ACTIVE_LOW(1)) seg7_nibble_low (.hex(note[3:0]), .leds(low_leds));
+    seg7 #(.ACTIVE_LOW(1)) seg7_nibble_high (.digit({1'b0, note[6:4]}), .leds(high_leds));
+    seg7 #(.ACTIVE_LOW(1)) seg7_nibble_low (.digit(note[3:0]), .leds(low_leds));
 
     assign seg7_high = note_en ? high_leds : UNDERSCORE;
     assign seg7_low  = note_en ? low_leds  : UNDERSCORE;
