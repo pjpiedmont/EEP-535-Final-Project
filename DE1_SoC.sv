@@ -100,8 +100,8 @@ module DE1_SoC #(
     );
 
     // ---------------- displays ----------------
-    seg7 u_step_hi (.hex({1'b0, step_num_seq[6:4]}), .leds(HEX5));
-    seg7 u_step_lo (.hex(step_num_seq[3:0]),         .leds(HEX4));
+    seg7 u_step_hi #(.ACTIVE_LOW(1)) (.hex({1'b0, step_num_seq[6:4]}), .leds(HEX5));
+    seg7 u_step_lo #(.ACTIVE_LOW(1)) (.hex(step_num_seq[3:0]),         .leds(HEX4));
     midi_to_seg7 u_stored  (.note(note_out_seq_w), .note_en(note_en_out_seq), .seg7_high(HEX1), .seg7_low(HEX0));
 
     logic [6:0] note_pending_high, note_pending_low;

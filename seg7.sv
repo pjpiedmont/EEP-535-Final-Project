@@ -1,26 +1,35 @@
-// Hex digit -> active-low 7-segment pattern, leds[6:0] = {g,f,e,d,c,b,a}.
-module seg7 (
-    input  logic [3:0] hex,
-    output logic [6:0] leds
+module seg7 #(
+	parameter bit ACTIVE_LOW = 1
+)(
+	input  logic [3:0] digit,
+	output logic [6:0] leds
 );
-    always_comb begin
-        case (hex)
-            4'h0: leds = 7'b100_0000;
-            4'h1: leds = 7'b111_1001;
-            4'h2: leds = 7'b010_0100;
-            4'h3: leds = 7'b011_0000;
-            4'h4: leds = 7'b001_1001;
-            4'h5: leds = 7'b001_0010;
-            4'h6: leds = 7'b000_0010;
-            4'h7: leds = 7'b111_1000;
-            4'h8: leds = 7'b000_0000;
-            4'h9: leds = 7'b001_0000;
-            4'hA: leds = 7'b000_1000;
-            4'hB: leds = 7'b000_0011;
-            4'hC: leds = 7'b100_0110;
-            4'hD: leds = 7'b010_0001;
-            4'hE: leds = 7'b000_0110;
-            4'hF: leds = 7'b000_1110;
-        endcase
-    end
+	logic [6:0] ledsInternal;
+
+	always_comb begin
+		// exhaustive
+		case (digit)
+			4'h0: ledsInternal = 7'b0111111;
+			4'h1: ledsInternal = 7'b0000110;
+			4'h2: ledsInternal = 7'b1011011;
+			4'h3: ledsInternal = 7'b1001111;
+			4'h4: ledsInternal = 7'b1100110;
+			4'h5: ledsInternal = 7'b1101101;
+			4'h6: ledsInternal = 7'b1111101;
+			4'h7: ledsInternal = 7'b0000111;
+			4'h8: ledsInternal = 7'b1111111;
+			4'h9: ledsInternal = 7'b1101111;
+			4'ha: ledsInternal = 7'b1110111;
+			4'hb: ledsInternal = 7'b1111100;
+			4'hc: ledsInternal = 7'b0111001;
+			4'hd: ledsInternal = 7'b1011110;
+			4'he: ledsInternal = 7'b1111001;
+			4'hf: ledsInternal = 7'b1110001;
+		endcase
+
+		if (ACTIVE_LOW)
+			leds = ~ledsInternal;
+		else
+			leds = ledsInternal;
+	end
 endmodule
