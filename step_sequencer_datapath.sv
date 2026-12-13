@@ -1,5 +1,3 @@
-// Step counter (wraps 127 <-> 0) and the note/enable value to be written.
-// A delete (note_en_in = 0) re-writes current_note so only the enable bit changes.
 module step_sequencer_datapath (
     input  logic       clk,
     input  logic       reset,

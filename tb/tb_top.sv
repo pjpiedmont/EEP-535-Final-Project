@@ -67,21 +67,21 @@ module tb_top;
         check(mem(0) === 8'h80 + 8'd60, "step0 written {1,60}");
         check(HEX1 === 7'b0110000 && HEX0 === 7'b1000110, "HEX1-0 show stored 3C");
         press(KEY_NEXT);
-        check(dut.u_seq.u_dp.step_num === 7'd1, "step 1 after next");
+        check(dut.u_seq.step_sequencer_datapath0.step_num === 7'd1, "step 1 after next");
         check(HEX4 === 7'b1111001, "HEX4 shows 1");
         SW[6:0] = 7'd64; repeat (6) @(posedge CLOCK_50); press(KEY_WRITE);
         press(KEY_NEXT); SW[6:0] = 7'd67; repeat (6) @(posedge CLOCK_50); press(KEY_WRITE);
         check(mem(1) === 8'h80 + 8'd64 && mem(2) === 8'h80 + 8'd67, "steps 1,2 written");
         press(KEY_PREV);                        // prev -> step 1
-        check(dut.u_seq.u_dp.step_num === 7'd1, "step 1 after prev");
+        check(dut.u_seq.step_sequencer_datapath0.step_num === 7'd1, "step 1 after prev");
         press(KEY_DELETE);                      // delete step 1
         check(mem(1) === 8'd64, "delete keeps note bits, clears enable");
         check(HEX1 === UNDERSCORE && HEX0 === UNDERSCORE, "deleted step shows __");
         press(KEY_PREV); press(KEY_PREV);       // wrap 0 -> 127
-        check(dut.u_seq.u_dp.step_num === 7'd127, "wrap 0->127");
+        check(dut.u_seq.step_sequencer_datapath0.step_num === 7'd127, "wrap 0->127");
         check(HEX5 === 7'b1111000 && HEX4 === 7'b0001110, "HEX5-4 show step 7F");
         press(KEY_NEXT);                        // wrap back to 0
-        check(dut.u_seq.u_dp.step_num === 7'd0, "wrap 127->0");
+        check(dut.u_seq.step_sequencer_datapath0.step_num === 7'd0, "wrap 127->0");
 
         // ---- transpose in play/pause mode (every step, read-modify-write) ----
         SW[9] = 0; repeat (6) @(posedge CLOCK_50);
@@ -111,12 +111,12 @@ module tb_top;
             @(posedge CLOCK_50);
             if (dut.note_on) begin
                 n_on++;
-                if (dut.audio_out ===  24'sh100000) n_pos++;
-                if (dut.audio_out === -24'sh100000) n_neg++;
-            end else check(dut.audio_out === 24'sd0, "silent when note_on = 0");
+                if (dut.waveform_out ===  24'sh100000) n_pos++;
+                if (dut.waveform_out === -24'sh100000) n_neg++;
+            end else check(dut.waveform_out === 24'sd0, "silent when note_on = 0");
         end
-        $display("step=%0d note_on cycles=%0d pos=%0d neg=%0d", dut.u_seq.u_dp.step_num, n_on, n_pos, n_neg);
-        check(dut.u_seq.u_dp.step_num >= 7'd2, "sequencer advanced while playing");
+        $display("step=%0d note_on cycles=%0d pos=%0d neg=%0d", dut.u_seq.step_sequencer_datapath0.step_num, n_on, n_pos, n_neg);
+        check(dut.u_seq.step_sequencer_datapath0.step_num >= 7'd2, "sequencer advanced while playing");
         check(n_pos > 0 && n_neg > 0, "square wave has both polarities");
         press(KEY_PLAY);                        // pause
         check(dut.playing === 1'b0, "paused");
@@ -125,12 +125,12 @@ module tb_top;
         begin : gate_check
             integer open_cycles, k;
             SW[9] = 1; repeat (6) @(posedge CLOCK_50);
-            while (dut.u_seq.u_dp.step_num != 0) press(KEY_PREV);
+            while (dut.u_seq.step_sequencer_datapath0.step_num != 0) press(KEY_PREV);
             SW[9] = 0; repeat (6) @(posedge CLOCK_50);
             fork press(KEY_PLAY); join_none
             @(posedge dut.playing);
             open_cycles = 0;
-            for (k = 0; k < 290; k++) begin @(posedge CLOCK_50); if (dut.note_on && dut.u_seq.u_dp.step_num == 0) open_cycles++; end
+            for (k = 0; k < 290; k++) begin @(posedge CLOCK_50); if (dut.note_on && dut.u_seq.step_sequencer_datapath0.step_num == 0) open_cycles++; end
             $display("gate-open cycles in first step = %0d (expect ~225)", open_cycles);
             check(open_cycles > 215 && open_cycles < 235, "first step gets 75% gate after play");
         end
