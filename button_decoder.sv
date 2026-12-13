@@ -1,6 +1,3 @@
-// Purely combinational: maps the four key pulses to commands depending on mode.
-//   mode = 1 (edit):       btn1 next, btn2 prev, btn0 write, btn3 delete
-//   mode = 0 (play/pause): btn0 play/pause toggle, btn1/btn2 transpose up/down
 module button_decoder (
     input  logic mode,
     input  logic btn3, btn2, btn1, btn0,
