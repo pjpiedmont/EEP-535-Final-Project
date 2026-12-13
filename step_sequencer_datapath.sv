@@ -7,10 +7,9 @@ module step_sequencer_datapath (
     input  logic       decr_step,
     input  logic [6:0] current_note,
     input  logic [6:0] note_in,
-    input  logic       note_en_in,
+    input  logic       note_en,
     output logic [6:0] step_num,
-    output logic [6:0] note_out,
-    output logic       note_en_out
+    output logic [6:0] note_out
 );
     always_ff @(posedge clk) begin
         if (reset)          step_num <= 7'd0;
@@ -18,6 +17,5 @@ module step_sequencer_datapath (
         else if (decr_step) step_num <= step_num - 7'd1;
     end
 
-    assign note_out    = note_en_in ? note_in : current_note;
-    assign note_en_out = note_en_in;
+    assign note_out = note_en ? note_in : current_note;
 endmodule
