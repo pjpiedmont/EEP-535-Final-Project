@@ -1,11 +1,12 @@
 // Top level: 128-step MIDI step sequencer with square-wave audio. Single clock: CLOCK_50.
-//   SW[9]  mode (1 = edit, 0 = play/pause)      SW[8] reset (reloads SONG_FILE)      SW[6:0] note to write
-//   KEY3 write, KEY0 delete / play-pause, KEY1 next / transpose up, KEY2 prev / transpose down
-//   HEX5-4 step (00-7F), HEX3-2 note from switches, HEX1-0 stored note ("__" = rest)
+//   SW[9]  mode (1 = edit, 0 = play/pause)      SW[8] reset      SW[6:0] note to write
+//   KEY0 write / play-pause, KEY3 delete, KEY1 next / transpose up, KEY2 prev / transpose down
+//   HEX5-4 step (00-7F), HEX3-2 note from switches (edit mode), HEX1-0 stored note ("__" = rest)
+// The sequence lives in an M10K block initialized from ram128x8.mif when the FPGA is
+// configured; reset does not reload it.
 module DE1_SoC #(
-    parameter logic [23:0] TICK_CYCLES = 24'd7_499_999,   // 100 BPM sixteenth notes
-    parameter logic [23:0] GATE_CYCLES = 24'd5_625_000,   // first 75% of each step
-    parameter              SONG_FILE   = "song.hex"       // sequence loaded on reset ("" = all rests)
+    parameter logic [23:0] TICK_CYCLES = 24'd7_499_999,   // 150 ms per step
+    parameter logic [23:0] GATE_CYCLES = 24'd5_625_000    // first 75% of each step
 ) (
     input  logic        CLOCK_50,
     input  logic [3:0]  KEY,
@@ -70,8 +71,8 @@ module DE1_SoC #(
         .note_out(note_in_trans), .write_note(write_note_trans), .busy(transposer_busy)
     );
 
-    step_memory #(.INIT_FILE(SONG_FILE)) u_mem (
-        .clk, .reset, .mode, .transposer_busy,
+    step_memory u_mem (
+        .clk, .transposer_busy,
         .step_num_seq, .note_in_seq, .note_en_in_seq(note_en_seq_w), .write_note_seq,
         .note_out_seq(note_out_seq_w), .note_en_out_seq,
         .step_num_trans, .note_in_trans, .note_en_in_trans(note_en_out_trans), .write_note_trans,
@@ -103,6 +104,17 @@ module DE1_SoC #(
     seg7 u_step_hi (.hex({1'b0, step_num_seq[6:4]}), .leds(HEX5));
     seg7 u_step_lo (.hex(step_num_seq[3:0]),         .leds(HEX4));
     midi_to_seg7 u_stored  (.note(note_out_seq_w), .note_en(note_en_out_seq), .seg7_high(HEX1), .seg7_low(HEX0));
-    midi_to_seg7 u_pending (.note(note_in),        .note_en(1'b1),            .seg7_high(HEX3), .seg7_low(HEX2));
-    assign LEDR = {10{mode}};
+
+    logic [6:0] note_pending_high, note_pending_low;
+    midi_to_seg7 u_pending (.note(note_in),        .note_en(1'b1),            .seg7_high(note_pending_high), .seg7_low(note_pending_low));
+
+    always_comb begin
+        if (mode) begin
+            HEX3 = note_pending_high;
+            HEX2 = note_pending_low;
+        end else begin
+            HEX3 = 7'b1111111;   // blank
+            HEX2 = 7'b1111111;   // blank
+        end
+    end
 endmodule
