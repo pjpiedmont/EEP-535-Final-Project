@@ -26,23 +26,22 @@ module DE1_SoC #(
     logic clk;
     assign clk = CLOCK_50;
 
-    // ---------------- input conditioning ----------------
+    // convert inputs to control signals -------------------------------------------------------------------------------
     logic       reset, mode;
     logic [6:0] note_in;
-    logic [3:0] key_sync, key_press, key_pulse;   // active-high press, then one-cycle pulse
+    logic [3:0] key_pulse;   // active-high press, then one-cycle pulse
 
-    synchronizer #(.WIDTH(1)) u_sync_rst  (.clk, .in_async(SW[8]),   .out_sync(reset));
-    synchronizer #(.WIDTH(1)) u_sync_mode (.clk, .in_async(SW[9]),   .out_sync(mode));
-    synchronizer #(.WIDTH(7)) u_sync_note (.clk, .in_async(SW[6:0]), .out_sync(note_in));
-    synchronizer #(.WIDTH(4)) u_sync_key  (.clk, .in_async(KEY),     .out_sync(key_sync));
-
-    assign key_press = ~key_sync;                 // KEYs are active-low
-    genvar g;
-    generate
-        for (g = 0; g < 4; g++) begin : g_edge
-            posedge_detector u_pd (.clk, .reset, .in_level(key_press[g]), .out_pulse(key_pulse[g]));
-        end
-    endgenerate
+    input_conditioner input_conditioner0 (
+        // inputs
+        .clk,
+        .KEY,
+        .SW,
+        // outputs
+        .reset,
+        .mode,
+        .note_in,
+        .key_pulse
+    );
 
     logic next_step, prev_step, write_note_btn, delete_note, play_toggle, transpose_start, transpose_up;
     button_decoder u_dec (
