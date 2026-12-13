@@ -79,7 +79,7 @@ module DE1_SoC #(
     );
 
     step_tick_generator u_tick (.clk, .reset, .tick_cycles(TICK_CYCLES), .playing, .step_tick);
-    gate u_gate (.clk, .reset, .restart(step_tick | ~playing), .gate_cycles(GATE_CYCLES), .gate_open);
+    gate u_gate (.clk, .reset, .restart(step_tick | ~playing), .length_cycles(GATE_CYCLES), .gate_open);
 
     // ---------------- audio ----------------
     logic               audio_tick, note_on;
